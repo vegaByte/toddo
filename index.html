@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🛒 Mi Lista del Mandado</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --pink: #FF6B9D;
+      --purple: #C77DFF;
+      --yellow: #FFD93D;
+      --green: #6BCB77;
+      --blue: #4D96FF;
+      --orange: #FF9F43;
+      --bg: #FFF5FC;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    /* Floating background shapes */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -100px; left: -100px;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, #FFB3D9 0%, transparent 70%);
+      z-index: -1;
+      animation: float1 8s ease-in-out infinite;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -100px; right: -100px;
+      width: 350px; height: 350px;
+      background: radial-gradient(circle, #C3B1FF 0%, transparent 70%);
+      z-index: -1;
+      animation: float2 10s ease-in-out infinite;
+    }
+
+    @keyframes float1 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(30px,20px)} }
+    @keyframes float2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-20px,30px)} }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      font-size: 2.2rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+    }
+
+    .header .subtitle {
+      color: #B57BCC;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .cart-icon {
+      font-size: 3.5rem;
+      display: block;
+      animation: bounce 2s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)}
+    }
+
+    /* Progress */
+    .progress-wrap {
+      background: white;
+      border-radius: 20px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 20px rgba(199,125,255,0.15);
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 800;
+      color: #9B59B6;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+
+    .progress-bar-bg {
+      height: 18px;
+      background: #F3E6FF;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--pink), var(--purple));
+      border-radius: 999px;
+      transition: width 0.5s cubic-bezier(.68,-0.55,.27,1.55);
+      position: relative;
+    }
+
+    .progress-bar::after {
+      content: '⭐';
+      position: absolute;
+      right: -4px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      filter: drop-shadow(0 0 4px rgba(255,200,0,0.8));
+      transition: opacity 0.3s;
+    }
+
+    /* Add item form */
+    .add-form {
+      background: white;
+      border-radius: 24px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 20px rgba(199,125,255,0.15);
+    }
+
+    .add-form h2 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #9B59B6;
+      margin-bottom: 12px;
+    }
+
+    .emoji-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .emoji-btn {
+      font-size: 1.6rem;
+      background: #F9F0FF;
+      border: 3px solid transparent;
+      border-radius: 14px;
+      padding: 4px 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      line-height: 1;
+    }
+
+    .emoji-btn:hover { transform: scale(1.2); }
+    .emoji-btn.selected {
+      border-color: var(--purple);
+      background: #EDD6FF;
+      transform: scale(1.15);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .input-row input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 3px solid #EDD6FF;
+      border-radius: 16px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #5A2D82;
+      outline: none;
+      transition: border-color 0.2s;
+      background: #FBF4FF;
+    }
+
+    .input-row input:focus { border-color: var(--purple); }
+    .input-row input::placeholder { color: #D4AAEE; }
+
+    .btn-add {
+      padding: 12px 20px;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: white;
+      border: none;
+      border-radius: 16px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 12px rgba(199,125,255,0.4);
+    }
+
+    .btn-add:hover { transform: scale(1.08); box-shadow: 0 6px 18px rgba(199,125,255,0.5); }
+    .btn-add:active { transform: scale(0.95); }
+
+    /* List */
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .list-header h2 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #9B59B6;
+    }
+
+    .btn-clear {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #D4AAEE;
+      background: none;
+      border: 2px solid #EDD6FF;
+      border-radius: 10px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-family: 'Nunito', sans-serif;
+      transition: all 0.2s;
+    }
+
+    .btn-clear:hover { color: var(--pink); border-color: var(--pink); }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: white;
+      border-radius: 18px;
+      padding: 14px 16px;
+      box-shadow: 0 3px 12px rgba(199,125,255,0.12);
+      transition: all 0.3s;
+      animation: slideIn 0.35s cubic-bezier(.68,-0.55,.27,1.55);
+      border-left: 5px solid transparent;
+    }
+
+    @keyframes slideIn {
+      from { opacity:0; transform:translateX(-30px) scale(0.9); }
+      to   { opacity:1; transform:translateX(0) scale(1); }
+    }
+
+    .item.done {
+      background: #F8FFF9;
+      border-left-color: var(--green);
+      opacity: 0.75;
+    }
+
+    .item.done .item-text {
+      text-decoration: line-through;
+      color: #A0C8A5;
+    }
+
+    .item-emoji {
+      font-size: 1.8rem;
+      min-width: 36px;
+      text-align: center;
+    }
+
+    .item-text {
+      flex: 1;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #5A2D82;
+      transition: all 0.3s;
+    }
+
+    .btn-check {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 3px solid #EDD6FF;
+      background: white;
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.25s;
+      flex-shrink: 0;
+    }
+
+    .btn-check:hover { transform: scale(1.15); border-color: var(--green); }
+
+    .item.done .btn-check {
+      background: var(--green);
+      border-color: var(--green);
+      color: white;
+    }
+
+    .btn-delete {
+      background: none;
+      border: none;
+      font-size: 1.1rem;
+      cursor: pointer;
+      opacity: 0.3;
+      transition: opacity 0.2s, transform 0.2s;
+      padding: 4px;
+    }
+
+    .btn-delete:hover { opacity: 1; transform: scale(1.2); }
+
+    /* Category badges */
+    .color-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Empty state */
+    .empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: #D4AAEE;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .empty span { font-size: 3rem; display: block; margin-bottom: 10px; }
+
+    /* Celebration overlay */
+    .celebration {
+      position: fixed;
+      inset: 0;
+      background: rgba(255,245,252,0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s;
+    }
+
+    .celebration.show {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .celebration h2 {
+      font-size: 2.5rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--pink), var(--purple), var(--yellow));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-align: center;
+      line-height: 1.3;
+      padding: 0 20px;
+    }
+
+    .celebration p {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #9B59B6;
+      margin-top: 10px;
+    }
+
+    .big-emoji {
+      font-size: 5rem;
+      animation: spin 0.8s ease-in-out;
+      display: block;
+      margin-bottom: 16px;
+    }
+
+    @keyframes spin {
+      0%   { transform: rotate(-20deg) scale(0.5); }
+      60%  { transform: rotate(10deg) scale(1.2); }
+      100% { transform: rotate(0) scale(1); }
+    }
+
+    .btn-continue {
+      margin-top: 24px;
+      padding: 16px 40px;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: white;
+      border: none;
+      border-radius: 999px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(199,125,255,0.45);
+      transition: transform 0.15s;
+    }
+
+    .btn-continue:hover { transform: scale(1.05); }
+
+    /* Confetti canvas */
+    #confetti { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:99; }
+
+    /* Tip box */
+    .tip {
+      background: linear-gradient(135deg, #FFF0FB, #F3E6FF);
+      border-radius: 18px;
+      padding: 14px 18px;
+      margin-top: 20px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #9B59B6;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="confetti"></canvas>
+
+<div class="celebration" id="celebration">
+  <span class="big-emoji">🎉</span>
+  <h2 id="cel-msg">¡Lo lograste!</h2>
+  <p id="cel-sub">Eres la mejor ayudante del mundo</p>
+  <button class="btn-continue" onclick="closeCelebration()">¡Yay! 🌟</button>
+</div>
+
+<div class="app">
+  <div class="header">
+    <span class="cart-icon">🛒</span>
+    <h1>Mi Lista del Mandado</h1>
+    <p class="subtitle" id="name-greeting">¡Hola, ayudante! 🌸</p>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span>✅ Progreso</span>
+      <span id="progress-text">0 de 0</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="add-form">
+    <h2>➕ Agregar producto</h2>
+    <div class="emoji-selector" id="emoji-selector">
+      <!-- emojis inserted by JS -->
+    </div>
+    <div class="input-row">
+      <input type="text" id="item-input" placeholder="¿Qué necesitamos?" maxlength="40" />
+      <button class="btn-add" onclick="addItem()">+</button>
+    </div>
+  </div>
+
+  <div class="list-header">
+    <h2>🧺 La lista</h2>
+    <button class="btn-clear" onclick="clearDone()">Borrar hechos 🗑️</button>
+  </div>
+
+  <div class="list" id="list">
+    <div class="empty" id="empty-state">
+      <span>🌟</span>
+      ¡La lista está vacía!<br>Agrega lo que necesitamos 😊
+    </div>
+  </div>
+
+  <div class="tip">
+    💡 Tip: Elige un emoji y escribe el producto ¡así se ve más divertido!
+  </div>
+</div>
+
+<script>
+  // ── Config ────────────────────────────────────────────────────────────────
+  const EMOJIS = [
+    '🍎','🍌','🥕','🥛','🧀','🍞','🥚','🍗','🥩','🐟',
+    '🍅','🧅','🧄','🌽','🍓','🍇','🍊','🍋','🥑','🫐',
+    '🧃','🥤','☕','🍫','🍬','🍪','🧁','🌮','🥜','🫙',
+    '🧴','🪥','🧻','🧼','🛒','🍕','🍜','🥗','🫒','🧂',
+  ];
+
+  const COLORS = ['#FF6B9D','#C77DFF','#4D96FF','#FFD93D','#6BCB77','#FF9F43'];
+
+  const CELEBRATIONS = [
+    { msg: '¡Misión cumplida!', sub: '¡Eres la mejor ayudante del universo! 🌠' },
+    { msg: '¡Todo listo!', sub: 'El mandado está completo. ¡Campeona! 🏆' },
+    { msg: '¡Lo hiciste genial!', sub: 'Mamá/Papá están súper orgullosos 💜' },
+    { msg: '¡Lista completa!', sub: '¡Hora de pasar a la caja! 🛍️' },
+  ];
+
+  let items = JSON.parse(localStorage.getItem('mandado-items') || '[]');
+  let selectedEmoji = '🛒';
+  let colorIdx = 0;
+
+  // ── Init ──────────────────────────────────────────────────────────────────
+  function init() {
+    buildEmojiSelector();
+    render();
+  }
+
+  function buildEmojiSelector() {
+    const sel = document.getElementById('emoji-selector');
+    EMOJIS.forEach(e => {
+      const btn = document.createElement('button');
+      btn.className = 'emoji-btn' + (e === selectedEmoji ? ' selected' : '');
+      btn.textContent = e;
+      btn.onclick = () => selectEmoji(e, btn);
+      sel.appendChild(btn);
+    });
+  }
+
+  function selectEmoji(e, btn) {
+    selectedEmoji = e;
+    document.querySelectorAll('.emoji-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+  }
+
+  // ── Data ──────────────────────────────────────────────────────────────────
+  function save() {
+    localStorage.setItem('mandado-items', JSON.stringify(items));
+  }
+
+  function addItem() {
+    const input = document.getElementById('item-input');
+    const text = input.value.trim();
+    if (!text) { input.focus(); return; }
+
+    items.push({
+      id: Date.now(),
+      text,
+      emoji: selectedEmoji,
+      done: false,
+      color: COLORS[colorIdx % COLORS.length],
+    });
+    colorIdx++;
+    save();
+    input.value = '';
+    input.focus();
+    render();
+  }
+
+  function toggleItem(id) {
+    const item = items.find(i => i.id === id);
+    if (!item) return;
+    item.done = !item.done;
+    save();
+    render();
+
+    // Check if all done
+    if (items.length > 0 && items.every(i => i.done)) {
+      setTimeout(celebrate, 400);
+    }
+  }
+
+  function deleteItem(id) {
+    items = items.filter(i => i.id !== id);
+    save();
+    render();
+  }
+
+  function clearDone() {
+    items = items.filter(i => !i.done);
+    save();
+    render();
+  }
+
+  // ── Render ────────────────────────────────────────────────────────────────
+  function render() {
+    const list = document.getElementById('list');
+    const empty = document.getElementById('empty-state');
+    const done = items.filter(i => i.done).length;
+    const total = items.length;
+
+    // Progress
+    const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+    document.getElementById('progress-bar').style.width = pct + '%';
+    document.getElementById('progress-text').textContent = `${done} de ${total}`;
+
+    // Empty state
+    if (total === 0) {
+      empty.style.display = 'block';
+      // Remove only item elements (not empty state)
+      Array.from(list.children).forEach(c => { if (c !== empty) list.removeChild(c); });
+      return;
+    }
+    empty.style.display = 'none';
+
+    // Re-render items
+    // Remove only item elements
+    Array.from(list.children).forEach(c => { if (c !== empty) list.removeChild(c); });
+
+    // Pending first, then done
+    const sorted = [...items.filter(i => !i.done), ...items.filter(i => i.done)];
+
+    sorted.forEach(item => {
+      const el = document.createElement('div');
+      el.className = 'item' + (item.done ? ' done' : '');
+      el.innerHTML = `
+        <div class="color-dot" style="background:${item.color}"></div>
+        <span class="item-emoji">${item.emoji}</span>
+        <span class="item-text">${escHtml(item.text)}</span>
+        <button class="btn-check" onclick="toggleItem(${item.id})" title="Marcar">
+          ${item.done ? '✔' : ''}
+        </button>
+        <button class="btn-delete" onclick="deleteItem(${item.id})" title="Borrar">🗑️</button>
+      `;
+      list.appendChild(el);
+    });
+  }
+
+  function escHtml(str) {
+    return str.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  // ── Celebration ───────────────────────────────────────────────────────────
+  function celebrate() {
+    const cel = CELEBRATIONS[Math.floor(Math.random() * CELEBRATIONS.length)];
+    document.getElementById('cel-msg').textContent = cel.msg;
+    document.getElementById('cel-sub').textContent = cel.sub;
+    document.getElementById('celebration').classList.add('show');
+    launchConfetti();
+  }
+
+  function closeCelebration() {
+    document.getElementById('celebration').classList.remove('show');
+    stopConfetti();
+  }
+
+  // ── Confetti ──────────────────────────────────────────────────────────────
+  let confettiRunning = false;
+  let confettiParticles = [];
+  let confettiAnim;
+
+  function launchConfetti() {
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    confettiParticles = Array.from({length: 150}, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * -canvas.height,
+      w: 8 + Math.random() * 8,
+      h: 5 + Math.random() * 6,
+      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      speed: 2 + Math.random() * 4,
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.2,
+      drift: (Math.random() - 0.5) * 1.5,
+    }));
+
+    confettiRunning = true;
+
+    function draw() {
+      if (!confettiRunning) { ctx.clearRect(0, 0, canvas.width, canvas.height); return; }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confettiParticles.forEach(p => {
+        p.y += p.speed;
+        p.x += p.drift;
+        p.angle += p.spin;
+        if (p.y > canvas.height) { p.y = -20; p.x = Math.random() * canvas.width; }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+        ctx.restore();
+      });
+      confettiAnim = requestAnimationFrame(draw);
+    }
+    draw();
+  }
+
+  function stopConfetti() {
+    confettiRunning = false;
+    cancelAnimationFrame(confettiAnim);
+    const ctx = document.getElementById('confetti').getContext('2d');
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  }
+
+  // ── Keyboard shortcut ─────────────────────────────────────────────────────
+  document.getElementById('item-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addItem();
+  });
+
+  init();
+</script>
+</body>
+</html>
